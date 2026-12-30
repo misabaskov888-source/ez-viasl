@@ -1,35 +1,89 @@
-name: Build EZ Visual Client
+package com.ezvisual.client;
 
-'on':
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+public class EZVisualClient implements ClientModInitializer {
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+    private static KeyBinding hudKey;
+    private static KeyBinding safeKey;
 
-      - name: Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+    private static boolean hudEnabled = true;
+    private static boolean safeMode = false;
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
-        with:
-          gradle-version: '9.2.1'
+    @Override
+    public void onInitializeClient() {
 
-      - name: Build
-        run: gradle build
+        KeyBinding.Category category =
+                new KeyBinding.Category(
+                        Identifier.of("ezvisual", "main")
+                );
 
-      - name: Upload JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: EZ-Visual-Client
-          path: build/libs/*.jar
+        hudKey = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding(
+                        "key.ezvisual.hud",
+                        InputUtil.Type.KEYSYM,
+                        GLFW.GLFW_KEY_H,
+                        category
+                )
+        );
+
+        safeKey = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding(
+                        "key.ezvisual.safe",
+                        InputUtil.Type.KEYSYM,
+                        GLFW.GLFW_KEY_UNKNOWN,
+                        category
+                )
+        );
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+
+            while (hudKey.wasPressed()) {
+                hudEnabled = !hudEnabled;
+            }
+
+            while (safeKey.wasPressed()) {
+                safeMode = !safeMode;
+
+                if (client.player != null) {
+                    client.player.sendMessage(
+                            Text.literal("Safe Mode: " +
+                                    (safeMode ? "ON" : "OFF")),
+                            true
+                    );
+                }
+            }
+        });
+
+        HudRenderCallback.EVENT.register((context, tickCounter) -> {
+
+            if (!hudEnabled) return;
+
+            MinecraftClient client = MinecraftClient.getInstance();
+
+            if (client.player == null) return;
+
+            String info = "EZ Visual | FPS: "
+                    + client.getCurrentFps()
+                    + " | Safe Mode: "
+                    + (safeMode ? "ON" : "OFF");
+
+            context.drawTextWithShadow(
+                    client.textRenderer,
+                    info,
+                    6,
+                    6,
+                    0xFFFFFF
+            );
+        });
+    }
+}
