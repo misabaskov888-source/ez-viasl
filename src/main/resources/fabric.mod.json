@@ -3,7 +3,7 @@
   "id": "ezvisual",
   "version": "${version}",
   "name": "EZ Visual Client",
-  "description": "A client-side visual HUD and configurable keybind demo.",
+  "description": "Visual HUD and keybind client.",
   "environment": "client",
   "entrypoints": {
     "client": [
