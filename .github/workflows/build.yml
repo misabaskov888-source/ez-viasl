@@ -1,6 +1,6 @@
 name: Build EZ Visual Client
 
-on:
+'on':
   workflow_dispatch:
   push:
     branches:
