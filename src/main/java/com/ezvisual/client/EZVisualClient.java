@@ -7,8 +7,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.client.util.KeyBindingCategory;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class EZVisualClient implements ClientModInitializer {
@@ -22,9 +22,9 @@ public class EZVisualClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
-        KeyBindingCategory category =
-                KeyBindingCategory.create(
-                        net.minecraft.util.Identifier.of("ezvisual", "main")
+        KeyBinding.Category category =
+                new KeyBinding.Category(
+                        Identifier.of("ezvisual", "main")
                 );
 
         hudKey = KeyBindingHelper.registerKeyBinding(
